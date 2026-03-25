@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrated Tower — DMAA × BOLLINGER+GROHMANN</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #08080C;
+    --bg-card: #111118;
+    --bg-card-hover: #16161F;
+    --text: #F0F0F5;
+    --text-soft: #A0A0B0;
+    --text-muted: #606070;
+    --border: #1E1E2A;
+    --amber: #FF6A1A;
+    --amber-glow: rgba(255,106,26,0.15);
+    --green: #10B981;
+    --green-glow: rgba(16,185,129,0.15);
+    --trad: #5B6B7A;
+    --trad-light: #7A8FA0;
+    --gradient-amber: linear-gradient(135deg, #FF6A1A 0%, #FF9A5A 100%);
+    --gradient-green: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+    --gradient-border: linear-gradient(135deg, rgba(255,106,26,0.5) 0%, rgba(16,185,129,0.3) 50%, rgba(100,100,180,0.2) 100%);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── DOT GRID BACKGROUND ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── AMBIENT GLOW ─── */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: -20%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, var(--amber-glow) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── SLIDE CONTAINER ─── */
+  .deck { width: 100vw; height: 100vh; position: relative; z-index: 1; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 80px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+  .slide.active { opacity: 1; pointer-events: auto; }
+
+  /* ─── GRADIENT BORDER CARD ─── */
+  .gcard {
+    position: relative;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 40px;
+    overflow: hidden;
+  }
+  .gcard::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    padding: 1px;
+    background: var(--gradient-border);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .gcard-sm {
+    position: relative;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    padding: 28px;
+    overflow: hidden;
+  }
+  .gcard-sm::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+    padding: 1px;
+    background: var(--gradient-border);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ─── TYPOGRAPHY ─── */
+  .headline {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .subheadline {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: clamp(24px, 3vw, 40px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .body-lg { font-size: 18px; line-height: 1.7; color: var(--text-soft); }
+  .body { font-size: 15px; line-height: 1.6; color: var(--text-soft); }
+  .label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+
+  /* ─── PILL / BADGE ─── */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 100px;
+    background: rgba(255,106,26,0.08);
+    border: 1px solid rgba(255,106,26,0.2);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--amber);
+  }
+  .pill .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--amber);
+  }
+  .pill.green {
+    background: rgba(16,185,129,0.08);
+    border-color: rgba(16,185,129,0.2);
+    color: var(--green);
+  }
+  .pill.green .dot { background: var(--green); }
+
+  /* ─── BIG NUMBER ─── */
+  .big-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 800;
+    font-size: clamp(48px, 7vw, 96px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .big-number.amber { color: var(--amber); }
+  .big-number.green { color: var(--green); }
+
+  /* ─── STAGGER ANIMATION ─── */
+  .slide.active .stagger { animation: fadeSlideUp 0.7s cubic-bezier(0.16,1,0.3,1) both; }
+  .slide.active .stagger:nth-child(1) { animation-delay: 0.1s; }
+  .slide.active .stagger:nth-child(2) { animation-delay: 0.2s; }
+  .slide.active .stagger:nth-child(3) { animation-delay: 0.35s; }
+  .slide.active .stagger:nth-child(4) { animation-delay: 0.5s; }
+  .slide.active .stagger:nth-child(5) { animation-delay: 0.65s; }
+  .slide.active .stagger:nth-child(6) { animation-delay: 0.8s; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── TABLE ─── */
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+  }
+  .data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(30,30,42,0.5);
+    color: var(--text-soft);
+  }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .data-table .highlight { color: var(--amber); font-weight: 600; }
+  .data-table .saving { color: var(--green); font-weight: 600; }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--gradient-amber);
+    transition: width 0.4s cubic-bezier(0.16,1,0.3,1);
+    z-index: 100;
+  }
+
+  /* ─── NAV DOTS ─── */
+  .nav-dots {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 100;
+  }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .nav-dot.active { background: var(--amber); width: 24px; border-radius: 4px; }
+  .nav-dot.visited { background: var(--text-muted); }
+
+  /* ─── SLIDE COUNTER ─── */
+  .slide-counter {
+    position: fixed;
+    bottom: 32px;
+    right: 40px;
+    font-size: 13px;
+    color: var(--text-muted);
+    z-index: 100;
+  }
+
+  /* ─── FOOTER BRAND ─── */
+  .brand-footer {
+    position: fixed;
+    bottom: 32px;
+    left: 40px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    z-index: 100;
+  }
+
+  /* ─── LAYOUT HELPERS ─── */
+  .row { display: flex; gap: 24px; width: 100%; }
+  .col { flex: 1; }
+  .center-content { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .gap-8 { gap: 8px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; }
+  .gap-24 { gap: 24px; } .gap-32 { gap: 32px; } .gap-40 { gap: 40px; }
+  .mt-8 { margin-top: 8px; } .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; } .mt-32 { margin-top: 32px; }
+  .mb-16 { margin-bottom: 16px; } .mb-24 { margin-bottom: 24px; }
+  .w-full { width: 100%; }
+  .max-w-900 { max-width: 900px; }
+  .max-w-1100 { max-width: 1100px; }
+  .text-center { text-align: center; }
+
+  /* ─── BAR CHART (SVG) ─── */
+  .bar-chart-svg rect.bar { transition: height 1.2s cubic-bezier(0.16,1,0.3,1), y 1.2s cubic-bezier(0.16,1,0.3,1); }
+
+  /* ─── COST BAR HORIZONTAL ─── */
+  .cost-row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .cost-label { width: 120px; font-size: 13px; color: var(--text-soft); text-align: right; flex-shrink: 0; }
+  .cost-bar-track { flex: 1; height: 28px; background: rgba(255,255,255,0.03); border-radius: 6px; overflow: hidden; position: relative; }
+  .cost-bar-fill { height: 100%; border-radius: 6px; transition: width 1.2s cubic-bezier(0.16,1,0.3,1); display: flex; align-items: center; padding-left: 12px; font-size: 12px; font-weight: 600; }
+  .cost-bar-fill.trad { background: var(--trad); color: rgba(255,255,255,0.8); }
+  .cost-bar-fill.int { background: var(--amber); color: rgba(255,255,255,0.9); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .slide { padding: 40px 32px; }
+    .row { flex-direction: column; }
+    .cost-label { width: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ══════════════════════════════════════════════════════
+       SLIDE 1 — TITLE
+       Attention: Logo/brand top → Headline center → Tagline → Pill
+       ══════════════════════════════════════════════════════ -->
+  <div class="slide active center-content" data-slide="0">
+    <div class="stagger label mb-24" style="color:var(--text-muted);">DMAA × BOLLINGER+GROHMANN</div>
+    <h1 class="stagger headline" style="max-width:800px;">The Integrated<br><span style="color:var(--amber);">Tower</span></h1>
+    <p class="stagger body-lg mt-24" style="max-width:560px;">A new high-rise typology that delivers the same programme at fundamentally lower cost.</p>
+    <div class="stagger mt-32">
+      <span class="pill"><span class="dot"></span>Confidential Investor Presentation</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SLIDE 2 — THE PROBLEM
+       Attention: Headline → Three pain-point cards
+       ══════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="1">
+    <div class="max-w-1100 w-full">
+      <div class="stagger pill mb-24"><span class="dot"></span>The Problem</div>
+      <h2 class="stagger subheadline mb-16">Every tower built today embeds<br>a structural cost penalty.</h2>
+      <p class="stagger body-lg mb-24" style="max-width:700px;">Mechanical floors that earn no rent. Deep basements that cost exponentially more. Oversized shafts that steal floor area on every level.</p>
+      <div class="stagger row gap-24 mt-16">
+        <div class="gcard-sm col">
+          <div class="label mb-16" style="color:var(--amber);">Mechanical Floors</div>
+          <p class="body">Dedicated plant levels interrupt the revenue stack — consuming height, structure, and facade without generating return.</p>
+        </div>
+        <div class="gcard-sm col">
+          <div class="label mb-16" style="color:var(--amber);">Deep Basements</div>
+          <p class="body">Below-grade plant rooms push excavation deeper. Cost scales with the square of depth — every extra metre is exponentially more expensive.</p>
+        </div>
+        <div class="gcard-sm col">
+          <div class="label mb-16" style="color:var(--amber);">Oversized Shafts</div>
+          <p class="body">Distributed risers consume 2–4% of every floor they pass through, accumulating lost area across 30+ levels.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SLIDE 3 — THREE MOVES
+       Attention: Headline → Numbered steps left-to-right
+       ══════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="2">
+    <div class="max-w-1100 w-full">
+      <div class="stagger pill green mb-24"><span class="dot"></span>The Solution</div>
+      <h2 class="stagger subheadline mb-24">Three simultaneous moves.</h2>
+      <div class="stagger row gap-24">
+        <div class="gcard-sm col" style="text-align:center;">
+          <div style="font-family:'Space Grotesk';font-size:48px;font-weight:700;color:var(--amber);margin-bottom:16px;">01</div>
+          <div style="font-weight:600;font-size:16px;margin-bottom:8px;">Eliminate Mechanical Floors</div>
+          <p class="body">Remove every technical floor from the stack. The entire height becomes revenue-generating programme.</p>
+        </div>
+        <div class="gcard-sm col" style="text-align:center;">
+          <div style="font-family:'Space Grotesk';font-size:48px;font-weight:700;color:var(--amber);margin-bottom:16px;">02</div>
+          <div style="font-weight:600;font-size:16px;margin-bottom:8px;">Expand the Footprint</div>
+          <p class="body">A broader plan with a continuous 9m perimeter ring — more daylit, lettable area on every floor.</p>
+        </div>
+        <div class="gcard-sm col" style="text-align:center;">
+          <div style="font-family:'Space Grotesk';font-size:48px;font-weight:700;color:var(--amber);margin-bottom:16px;">03</div>
+          <div style="font-weight:600;font-size:16px;margin-bottom:8px;">Central Mega-Void</div>
+          <p class="body">All MEP, lifts, and stairs consolidated into a single full-height void at the building's centre.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SLIDE 4 — FLOORPLATE COMPARISON
+       Attention: Two plans side by side → Labels → Caption
+       ══════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="3">
+    <div class="max-w-1100 w-full">
+      <div class="stagger pill mb-24"><span class="dot"></span>Floorplate</div>
+      <h2 class="stagger subheadline mb-32">Conventional core vs. central void.</h2>
+      <div class="stagger row gap-32">
+        <div class="gcard col center-content" style="padding:32px;">
+          <div class="label mb-16" style="color:var(--trad-light);">Conventional Tower</div>
+          <svg viewBox="0 0 240 200" width="100%" style="max-width:280px;">
+            <rect x="10" y="10" width="220" height="180" rx="4" fill="none" stroke="#3A3A4A" stroke-width="1.5"/>
+            <rect x="80" y="60" width="80" height="90" rx="3" fill="var(--trad)" opacity="0.5"/>
+            <text x="120" y="110" text-anchor="middle" fill="var(--trad-light)" font-size="11" font-weight="600">CORE</text>
+            <text x="120" y="128" text-anchor="middle" fill="var(--text-muted)" font-size="9">~22% of floor</text>
+            <!-- Perimeter label -->
+            <text x="40" y="40" fill="var(--text-muted)" font-size="9">Lettable</text>
+            <!-- Dimensions -->
+            <text x="120" y="202" text-anchor="middle" fill="var(--text-muted)" font-size="10">43 × 30m</text>
+          </svg>
+          <p class="body mt-16" style="font-size:13px;">Central core consumes premium floor area on every level.</p>
+        </div>
+        <div class="gcard col center-content" style="padding:32px;">
+          <div class="label mb-16" style="color:var(--amber);">Integrated Tower</div>
+          <svg viewBox="0 0 240 220" width="100%" style="max-width:280px;">
+            <rect x="10" y="10" width="220" height="200" rx="4" fill="none" stroke="var(--amber)" stroke-width="1.5" opacity="0.6"/>
+            <!-- 9m perimeter ring -->
+            <rect x="10" y="10" width="220" height="200" rx="4" fill="var(--amber)" opacity="0.07"/>
+            <!-- Central void -->
+            <rect x="50" y="50" width="140" height="120" rx="3" fill="var(--bg)" stroke="#2A2A3A" stroke-width="1"/>
+            <text x="120" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="600">VOID</text>
+            <text x="120" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="8">MEP + Lifts + Stairs</text>
+            <!-- Perimeter labels -->
+            <text x="30" y="118" fill="var(--amber)" font-size="8" font-weight="600" transform="rotate(-90 30 118)">9m RING</text>
+            <!-- Dimensions -->
+            <text x="120" y="224" text-anchor="middle" fill="var(--text-muted)" font-size="10">48 × 45m</text>
+          </svg>
+          <p class="body mt-16" style="font-size:13px;">9m deep perimeter ring — all daylit, all lettable. Void at centre.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SLIDE 5 — HEIGHT COMPARISON (Animated SVG Bars)
+       Attention: Tall bar (amber) → Short bar (green) → Delta label
+       ══════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="4">
+    <div class="max-w-1100 w-full">
+      <div class="stagger pill mb-24"><span class="dot"></span>Height</div>
+      <h2 class="stagger subheadline mb-32">Same programme. 22–30% shorter.</h2>
+      <div class="stagger" style="display:flex;justify-content:center;">
+        <svg id="heightChart" viewBox="0 0 600 340" width="100%" style="max-width:700px;">
+          <!-- Case labels -->
+          <text x="95" y="330" text-anchor="middle" fill="var(--text-muted)" font-size="11">42K m²</text>
+          <text x="215" y="330" text-anchor="middle" fill="var(--text-muted)" font-size="11">48K m²</text>
+          <text x="365" y="330" text-anchor="middle" fill="var(--text-muted)" font-size="11">67K m²</text>
+          <text x="505" y="330" text-anchor="middle" fill="var(--text-muted)" font-size="11">101K m²</text>
+          <!-- Bars: Traditional (trad) -->
+          <rect class="bar" data-target-h="232" data-target-y="78" x="60" y="310" width="32" height="0" rx="4" fill="var(--trad)" opacity="0.6"/>
+          <rect class="bar" data-target-h="262" data-target-y="48" x="180" y="310" width="32" height="0" rx="4" fill="var(--trad)" opacity="0.6"/>
+          <rect class="bar" data-target-h="280" data-target-y="30" x="330" y="310" width="32" height="0" rx="4" fill="var(--trad)" opacity="0.6"/>
+          <rect class="bar" data-target-h="300" data-target-y="10" x="470" y="310" width="32" height="0" rx="4" fill="var(--trad)" opacity="0.6"/>
+          <!-- Bars: Integrated (amber) -->
+          <rect class="bar" data-target-h="170" data-target-y="140" x="98" y="310" width="32" height="0" rx="4" fill="var(--amber)"/>
+          <rect class="bar" data-target-h="184" data-target-y="126" x="218" y="310" width="32" height="0" rx="4" fill="var(--amber)"/>
+          <rect class="bar" data-target-h="220" data-target-y="90" x="368" y="310" width="32" height="0" rx="4" fill="var(--amber)"/>
+          <rect class="bar" data-target-h="228" data-target-y="82" x="508" y="310" width="32" height="0" rx="4" fill="var(--amber)"/>
+          <!-- Delta labels -->
+          <text x="95" y="310" text-anchor="middle" fill="var(--green)" font-size="12" font-weight="700" class="delta-label" style="opacity:0;">−27%</text>
+          <text x="235" y="310" text-anchor="middle" fill="var(--green)" font-size="12" font-weight="700" class="delta-label" style="opacity:0;">−30%</text>
+          <text x="385" y="310" text-anchor="middle" fill="var(--green)" font-size="12" font-weight="700" class="delta-label" style="opacity:0;">−22%</text>
+          <text x="525" y="310" text-anchor="middle" fill="var(--green)" font-size="12" font-weight="700" class="delta-label" style="opacity:0;">−24%</text>
+          <!-- Height labels (m) -->
+          <text x="76" y="70" text-anchor="middle" fill="var(--text-muted)" font-size="10" class="height-label" style="opacity:0;">116m</text>
+          <text x="114" y="132" text-anchor="middle" fill="var(--amber)" font-size="10" font-weight="600" class="height-label" style="opacity:0;">85m</text>
+          <text x="196" y="40" text-anchor="middle" fill="var(--text-muted)" font-size="10" class="height-label" style="opacity:0;">131m</text>
+          <text x="234" y="118" text-anchor="middle" fill="var(--amber)" font-size="10" font-weight="600" class="height-label" style="opacity:0;">92m</text>
+          <text x="346" y="22" text-anchor="middle" fill="var(--text-muted)" font-size="10" class="height-label" style="opacity:0;">163m</text>
+          <text x="384" y="82" text-anchor="middle" fill="var(--amber)" font-size="10" font-weight="600" class="height-label" style="opacity:0;">127m</text>
+          <text x="486" y="4" text-anchor="middle" fill="var(--text-muted)" font-size="10" class="height-label" style="opacity:0;">243m</text>
+          <text x="524" y="74" text-anchor="middle" fill="var(--amber)" font-size="10" font-weight="600" class="height-label" style="opacity:0;">185m</text>
+          <!-- Legend -->
+          <rect x="180" y="0" width="12" height="12" rx="2" fill="var(--trad)" opacity="0.6"/>
+          <text x="198" y="10" fill="var(--text-muted)" font-size="11">Conventional</text>
+          <rect x="280" y="0" width="12" height="12" rx="2" fill="var(--amber)"/>
+          <text x="298" y="10" fill="var(--text-soft)" font-size="11">Integrated</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SLIDE 6 — HEADLINE NUMBERS (Animated count-up)
+       Attention: Big amber number → Big green number → Supporting text
+       ══════════════════════════════════════════════════════ -->
+  <div class="slide center-content" data-slide="5">
+    <div class="stagger pill green mb-24"><span class="dot"></span>Impact</div>
+    <div class="stagger row gap-40 max-w-900" style="align-items:flex-start;">
+      <div class="col center-content">
+        <div class="big-number amber" data-countup="19" data-suffix="%">0%</div>
+        <p class="body mt-8">cheaper than a<br><strong style="color:var(--text);">typical tower</strong></p>
+      </div>
+      <div class="col center-content">
+        <div class="big-number green" data-countup="38" data-suffix="%">0%</div>
+        <p class="body mt-8">cheaper than an<br><strong style="color:var(--text);">upscale tower</strong></p>
+      </div>
+    </div>
+    <p class="stagger body-lg mt-32" style="max-width:500px;">Same net usable area. Same quality. Same market positioning.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SLIDE 7 — COST BREAKDOWN (Animated horizontal bars)
+       Attention: Table/bars → Savings column → Total
+       ══════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="6">
+    <div class="max-w-1100 w-full">
+      <div class="stagger pill mb-24"><span class="dot"></span>Cost Breakdown</div>
+      <h2 class="stagger subheadline mb-32">Where the savings come from.</h2>
+      <div class="stagger gcard" style="padding:32px 40px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Share of Total</th>
+              <th>Element Saving</th>
+              <th>Total Cost Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:var(--text);font-weight:500;">Structure</td>
+              <td>~30%</td>
+              <td class="saving">25–28%</td>
+              <td class="saving">~7–8%</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text);font-weight:500;">MEP / Services</td>
+              <td>~25%</td>
+              <td class="saving">~15–20%</td>
+              <td class="saving">~4–5%</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text);font-weight:500;">Facade</td>
+              <td>~20%</td>
+              <td class="saving">~9–11%</td>
+              <td class="saving">~2%</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text);font-weight:500;">Pit / Subgrade</td>
+              <td>~10%</td>
+              <td class="saving">~25–35%</td>
+              <td class="saving">~3–4%</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text);font-weight:500;">Fit-out / Other</td>
+              <td>~15%</td>
+              <td style="color:var(--text-muted);">unchanged</td>
+              <td style="color:var(--text-muted);">0%</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span class="label">Total Integrated Tower Saving</span>
+          <span style="font-family:'Space Grotesk';font-size:32px;font-weight:700;color:var(--green);" data-countup="19" data-suffix="%" data-prefix="~">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 -->
+  <div class="slide" data-slide="7">
+    <div class="max-w-1100 w-full">
+      <div class="stagger pill green mb-24"><span class="dot"></span>Financial Impact</div>
+      <h2 class="stagger subheadline mb-16">Large Tower — 101,000 m² GFA</h2>
+      <p class="stagger body mb-32">At 3,000 EUR/m² baseline construction cost.</p>
+      <div class="stagger row gap-24">
+        <div class="gcard-sm col center-content">
+          <div class="label mb-8">Construction Cost</div>
+          <div style="font-family:'Space Grotesk';font-size:36px;font-weight:700;color:var(--amber);">€303M</div>
+          <p class="body mt-8" style="font-size:13px;">Conventional baseline</p>
+        </div>
+        <div class="gcard-sm col center-content">
+          <div class="label mb-8">Integrated Cost</div>
+          <div style="font-family:'Space Grotesk';font-size:36px;font-weight:700;color:var(--green);">€245M</div>
+          <p class="body mt-8" style="font-size:13px;">19% lower construction cost</p>
+        </div>
+        <div class="gcard-sm col center-content">
+          <div class="label mb-8">Saving</div>
+          <div style="font-family:'Space Grotesk';font-size:36px;font-weight:700;color:var(--green);" data-countup="58" data-prefix="€" data-suffix="M">€0M</div>
+          <p class="body mt-8" style="font-size:13px;">Before financing benefit</p>
+        </div>
+      </div>
+      <p class="stagger body mt-24" style="font-size:13px;color:var(--text-muted);">Additional saving: up to 12 months of financing cost on a 300M+ EUR programme.</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 9 -->
+  <div class="slide" data-slide="8">
+    <div class="max-w-1100 w-full center-content">
+      <div class="stagger pill mb-24"><span class="dot"></span>Reinvestment</div>
+      <h2 class="stagger subheadline mb-16">€58M saved. Reinvest it.</h2>
+      <p class="stagger body-lg mb-32" style="max-width:600px;">The saving is structural, not speculative. Deploy it across the development or return it to investors.</p>
+      <div class="stagger row gap-24 max-w-900">
+        <div class="gcard-sm col center-content">
+          <div style="font-family:'Space Grotesk';font-size:40px;font-weight:700;color:var(--amber);">+19,300</div>
+          <div class="label mt-8">Extra m² GFA</div>
+          <p class="body mt-8" style="font-size:13px;">At same cost per m²</p>
+        </div>
+        <div class="gcard-sm col center-content">
+          <div style="font-family:'Space Grotesk';font-size:40px;font-weight:700;color:var(--amber);">+5</div>
+          <div class="label mt-8">Extra Floors</div>
+          <p class="body mt-8" style="font-size:13px;">Additional revenue levels</p>
+        </div>
+        <div class="gcard-sm col center-content">
+          <div style="font-family:'Space Grotesk';font-size:40px;font-weight:700;color:var(--amber);">+160</div>
+          <div class="label mt-8">Extra Units</div>
+          <p class="body mt-8" style="font-size:13px;">Residential apartments</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="9">
+    <div class="max-w-1100 w-full">
+      <div class="stagger pill mb-24"><span class="dot"></span>Validation</div>
+      <h2 class="stagger subheadline mb-32">Consistent across all tower sizes.</h2>
+      <div class="stagger gcard" style="padding:32px 40px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Programme</th>
+              <th>Height Reduction</th>
+              <th>Facade Saving</th>
+              <th>Excavation Saving</th>
+              <th>BGF/Facade Gain</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="highlight">~42,000 m²</td>
+              <td class="saving">−27%</td>
+              <td class="saving">−8.9%</td>
+              <td class="saving">−23.6%</td>
+              <td class="saving">+22.7%</td>
+            </tr>
+            <tr>
+              <td class="highlight">~48,000 m²</td>
+              <td class="saving">−30%</td>
+              <td class="saving">−11.3%</td>
+              <td class="saving">−24.3%</td>
+              <td class="saving">+18.6%</td>
+            </tr>
+            <tr>
+              <td class="highlight">~67,000 m²</td>
+              <td class="saving">−22%</td>
+              <td class="saving">−10.4%</td>
+              <td class="saving">−25.6%</td>
+              <td class="saving">+18.4%</td>
+            </tr>
+            <tr>
+              <td class="highlight">~101,000 m²</td>
+              <td class="saving">−24%</td>
+              <td class="saving">−10.8%</td>
+              <td class="saving">−25.4%</td>
+              <td class="saving">+26.0%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="stagger body mt-24" style="color:var(--text-muted);font-size:13px;">Source: DMAA × BOLLINGER+GROHMANN validated studies across four reference tower programmes.</p>
+    </div>
+  </div>
+
+  <div class="slide center-content" data-slide="10">
+    <div class="stagger pill green mb-24"><span class="dot"></span>Programme</div>
+    <div class="stagger big-number green" data-countup="12" data-prefix="−" data-suffix=" months">0 months</div>
+    <h2 class="stagger subheadline mt-16">Faster to build.</h2>
+    <p class="stagger body-lg mt-24" style="max-width:560px;">Fewer floors, consolidated MEP, simplified interfaces. No dedicated mechanical floor construction sequences.</p>
+    <div class="stagger row gap-24 mt-32 max-w-900">
+      <div class="gcard-sm col center-content">
+        <div style="font-weight:600;font-size:15px;margin-bottom:8px;">Fewer Levels</div>
+        <p class="body" style="font-size:13px;">No mechanical floors to construct</p>
+      </div>
+      <div class="gcard-sm col center-content">
+        <div style="font-weight:600;font-size:15px;margin-bottom:8px;">Single MEP Zone</div>
+        <p class="body" style="font-size:13px;">All services in the void — one installation sequence</p>
+      </div>
+      <div class="gcard-sm col center-content">
+        <div style="font-weight:600;font-size:15px;margin-bottom:8px;">Simpler Interfaces</div>
+        <p class="body" style="font-size:13px;">Reduced coordination between trades at each level</p>
+      </div>
+    </div>
+  </div>>
+  <div class="slide" data-slide="11">
+    <div class="max-w-1100 w-full">
+      <div class="stagger pill mb-24"><span class="dot"></span>Risk</div>
+      <h2 class="stagger subheadline mb-16">Standard methods.<br>Novel organisation.</h2>
+      <p class="stagger body-lg mb-32" style="max-width:650px;">The Integrated Tower uses conventional structural systems, standard MEP equipment, and proven facade technology. The innovation is in how these systems are arranged — not what they are.</p>
+      <div class="stagger row gap-24">
+        <div class="gcard-sm col">
+          <div class="label mb-8" style="color:var(--green);">Uses</div>
+          <p class="body">Standard concrete or steel frame. Catalogue AHUs, standard risers. Conventional curtain wall or unitised facade systems.</p>
+        </div>
+        <div class="gcard-sm col">
+          <div class="label mb-8" style="color:var(--amber);">Validation Path</div>
+          <p class="body">Site feasibility for broader footprint. Fire safety and egress compliance. Acoustic isolation for centralised plant. Full financial model on a specific site.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide center-content" data-slide="12">
+    <div class="stagger pill mb-24"><span class="dot"></span>Tool</div>
+    <h2 class="stagger subheadline mb-16">Interactive Configurator</h2>
+    <p class="stagger body-lg mb-32" style="max-width:560px;">Explore the Integrated Tower across any programme size. Configure use mix, structural system, and market specification — see the comparison update in real time.</p>
+    <div class="stagger gcard" style="max-width:700px;padding:48px;text-align:center;">
+      <div style="display:flex;justify-content:center;gap:40px;margin-bottom:32px;">
+        <div>
+          <div class="label mb-8">Input</div>
+          <p class="body" style="font-size:13px;">GFA, Use Mix, Structure,<br>Market Spec, Region</p>
+        </div>
+        <div style="color:var(--amber);font-size:32px;align-self:center;">→</div>
+        <div>
+          <div class="label mb-8">Output</div>
+          <p class="body" style="font-size:13px;">3D Model, Cost Comparison,<br>Floorplan, Excel Export</p>
+        </div>
+      </div>
+      <div class="pill green" style="font-size:14px;padding:10px 24px;"><span class="dot"></span>Live Demo Available</div>
+    </div>
+  </div>
+
+  <div class="slide center-content" data-slide="13">
+    <div class="stagger label mb-24" style="color:var(--text-muted);">Next Step</div>
+    <h1 class="stagger headline" style="max-width:700px;">The first <span style="color:var(--amber);">case study</span><br>starts now.</h1>
+    <p class="stagger body-lg mt-24" style="max-width:540px;">DMAA and BOLLINGER+GROHMANN are actively seeking a site, programme, and financial scenario to validate the typology in a live development context.</p>
+    <div class="stagger mt-32" style="display:flex;gap:16px;">
+      <span class="pill"><span class="dot"></span>Real Site</span>
+      <span class="pill"><span class="dot"></span>Real Programme</span>
+      <span class="pill green"><span class="dot"></span>Real Partnership</span>
+    </div>
+    <div class="stagger mt-40">
+      <p class="body" style="color:var(--text-muted);font-size:13px;">DMAA × BOLLINGER+GROHMANN — Confidential — March 2026</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav-dots" id="navDots"></div>
+<div class="slide-counter" id="slideCounter"></div>
+<div class="brand-footer">DMAA × B+G</div>
+
+<script>
+(function(){
+  const deck = document.getElementById('deck');
+  const slides = deck.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let current = 0;
+  const visited = new Set([0]);
+
+  const dotsContainer = document.getElementById('navDots');
+  for(let i=0;i<totalSlides;i++){
+    const d = document.createElement('div');
+    d.className = 'nav-dot' + (i===0?' active':'');
+    d.onclick = () => goTo(i);
+    dotsContainer.appendChild(d);
+  }
+
+  function updateUI(){
+    slides.forEach((s,i)=>{ s.classList.toggle('active', i===current); });
+    const dots = dotsContainer.querySelectorAll('.nav-dot');
+    dots.forEach((d,i)=>{ d.className = 'nav-dot' + (i===current?' active': visited.has(i)?' visited':''); });
+    document.getElementById('progressBar').style.width = ((current/(totalSlides-1))*100)+'%';
+    document.getElementById('slideCounter').textContent = (current+1)+' / '+totalSlides;
+    animateSlide(current);
+  }
+
+  function goTo(n){
+    if(n<0||n>=totalSlides||n===current) return;
+    current = n; visited.add(n); updateUI();
+  }
+
+  document.addEventListener('keydown', e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter') goTo(current+1);
+    if(e.key==='ArrowLeft'||e.key==='Backspace') goTo(current-1);
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e=>{ touchStartX = e.changedTouches[0].clientX; });
+  document.addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if(Math.abs(dx)>50){ dx<0 ? goTo(current+1) : goTo(current-1); }
+  });
+
+  const animatedSlides = new Set();
+  function animateSlide(idx){
+    if(animatedSlides.has(idx)) return;
+    animatedSlides.add(idx);
+    const slide = slides[idx];
+    const bars = slide.querySelectorAll('rect.bar');
+    if(bars.length){
+      setTimeout(()=>{
+        bars.forEach((b,i)=>{
+          setTimeout(()=>{
+            const th = parseFloat(b.getAttribute('data-target-h'));
+            const ty = parseFloat(b.getAttribute('data-target-y'));
+            b.setAttribute('height', th); b.setAttribute('y', ty);
+          }, i*80);
+        });
+        setTimeout(()=>{
+          slide.querySelectorAll('.delta-label, .height-label').forEach(el=>{
+            el.style.transition = 'opacity 0.5s ease'; el.style.opacity = '1';
+          });
+        }, bars.length*80+400);
+      }, 400);
+    }
+    const countEls = slide.querySelectorAll('[data-countup]');
+    countEls.forEach(el=>{
+      const target = parseInt(el.getAttribute('data-countup'));
+      const suffix = el.getAttribute('data-suffix')||'';
+      const prefix = el.getAttribute('data-prefix')||'';
+      let startTime = null;
+      const duration = 1200;
+      function step(ts){
+        if(!startTime) startTime = ts;
+        const progress = Math.min((ts-startTime)/duration, 1);
+        const eased = 1-Math.pow(1-progress, 3);
+        el.textContent = prefix+Math.round(target*eased)+suffix;
+        if(progress<1) requestAnimationFrame(step);
+      }
+      setTimeout(()=>requestAnimationFrame(step), 500);
+    });
+  }
+
+  updateUI();
+})();
+</script>
+
+</body>
+</html>
